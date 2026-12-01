@@ -1,0 +1,47 @@
+#cloud-config
+# First-boot configuration for the "domainzero-intermediate-domainedge"
+# CTF VM (Domain Zero Directory series). Native build -- no Docker,
+# matching the Dockerfile's own package list exactly (real Samba AD
+# DC). This file only establishes accounts, packages, and SSH policy;
+# vm/scripts/remote-provision.sh (run over SSH) deploys the actual
+# challenge, including the real `samba-tool domain provision`.
+#
+# Note: the Docker build uses Ubuntu 22.04 as its base image (an
+# arbitrary choice, not a hard Samba-AD-DC requirement) -- this VM
+# uses the same shared Ubuntu 24.04 cloud image every other box in
+# this series uses, to avoid a second multi-hundred-MB base image on
+# disk for no functional difference. Samba's AD DC packages install
+# and provision identically on 24.04.
+
+hostname: dz-intermediate-domainedge
+manage_etc_hosts: true
+
+users:
+  - name: ctfbuilder
+    gecos: "CTF build/maintenance account (instructor-only, key-based)"
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHuamlPqNcOSGqYbwjx4FXeCWTY7ZFKw0Ci3dDXxlN7b ctf-instructor-build-key"
+
+chpasswd:
+  expire: false
+
+ssh_pwauth: false
+disable_root: true
+
+package_update: true
+package_upgrade: false
+packages:
+  - samba
+  - samba-dsdb-modules
+  - samba-vfs-modules
+  - winbind
+  - krb5-user
+  - ldap-utils
+  - python3
+
+runcmd:
+  - [bash, -c, "echo 'cloud-init base config applied' > /var/log/ctf-cloudinit.log"]
