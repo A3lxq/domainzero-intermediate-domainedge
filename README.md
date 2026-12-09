@@ -11,9 +11,11 @@ against the fictional "Meridian Systems" enterprise.
 This box: a real Samba Active Directory Domain Controller
 (`samba-tool domain provision`, genuine LDAP/LDAPS/Kerberos/SMB/DNS/RPC
 protocols, `SYS_ADMIN`+`NET_ADMIN` capabilities only -- no
-`--privileged` needed). The usernames leaked by the prior box's SMB
-share, combined with one weak password, open a password-spraying
-foothold onto the domain; an authenticated LDAPS bind then reads
+`--privileged` needed). The usernames leaked by this box's own
+`reception` SMB share (`employee-list.txt`, with `it-policy.txt`
+hinting at the weak-password pattern), combined with one weak
+password, open a password-spraying foothold onto the domain; an
+authenticated LDAPS bind then reads
 Administrator's own `description` attribute -- a default AD ACL, no
 privilege escalation needed at this tier -- for the remaining flags.
 10 real flags, no decoys.
